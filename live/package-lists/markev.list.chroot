@@ -1,0 +1,86 @@
+# ---- Live system + installer ----
+live-boot
+live-config
+live-config-systemd
+calamares
+calamares-settings-debian
+
+# ---- Boot splash ----
+plymouth
+plymouth-themes
+
+# ---- XFCE desktop ----
+xorg
+xfce4
+xfce4-terminal
+xfce4-whiskermenu-plugin
+xfce4-screenshooter
+xfce4-taskmanager
+xfce4-pulseaudio-plugin
+xfce4-notifyd
+thunar-archive-plugin
+lightdm
+lightdm-gtk-greeter
+network-manager
+network-manager-gnome
+pipewire-audio
+pavucontrol
+mousepad
+ristretto
+file-roller
+dbus-x11
+spice-vdagent
+
+# ---- Arabic (fonts, spelling, locales) ----
+locales
+fonts-noto-core
+fonts-noto-ui-core
+fonts-noto-color-emoji
+fonts-noto-mono
+fonts-kacst
+fonts-hosny-amiri
+fonts-arabeyes
+hunspell-ar
+hunspell-en-us
+
+# ---- Browsers (to test sites) ----
+firefox-esr
+firefox-esr-l10n-ar
+chromium
+chromium-l10n
+
+# ---- Web development ----
+git
+git-lfs
+gh
+openssh-client
+curl
+wget
+ca-certificates
+gnupg
+build-essential
+nodejs
+npm
+python3
+python3-pip
+python3-venv
+pipx
+jq
+ripgrep
+fd-find
+tree
+htop
+zip
+unzip
+rsync
+sqlite3
+filezilla
+
+# ---- Images, video, marketing ----
+gimp
+inkscape
+imagemagick
+webp
+optipng
+jpegoptim
+ffmpeg

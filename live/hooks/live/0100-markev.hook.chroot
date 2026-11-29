@@ -1,0 +1,59 @@
+#!/bin/sh
+# Markev OS customisation hook (runs inside the chroot after packages are installed)
+set -e
+export DEBIAN_FRONTEND=noninteractive
+
+# ---- Claude Code (npm global install; Debian nodejs works per Anthropic docs) ----
+npm install -g @anthropic-ai/claude-code
+command -v claude
+
+# ---- Visual Studio Code (official arm64 .deb) ----
+curl -fsSL -o /tmp/code.deb "https://code.visualstudio.com/sha/download?build=stable&os=linux-deb-arm64"
+echo "code code/add-microsoft-repo boolean true" | debconf-set-selections
+apt-get install -y /tmp/code.deb
+rm -f /tmp/code.deb
+
+# ---- Boot splash ----
+plymouth-set-default-theme markev
+
+# ---- Wallpaper ----
+WP=/usr/share/backgrounds/markev/markev-wallpaper.png
+update-alternatives --install /usr/share/images/desktop-base/desktop-background desktop-background "$WP" 100
+update-alternatives --set desktop-background "$WP"
+for f in /usr/share/images/desktop-base/default /usr/share/backgrounds/xfce/xfce-x.svg /usr/share/backgrounds/xfce/xfce-shapes.svg; do
+  [ -e "$f" ] || [ -L "$f" ] && ln -sf "$WP" "$f" || true
+done
+
+# ---- Identity ----
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Markev OS (Debian 13)"/; s/^NAME=.*/NAME="Markev OS"/' /usr/lib/os-release
+echo "Markev OS \\n \\l" > /etc/issue
+echo "Markev OS" > /etc/issue.net
+cat > /etc/motd <<'EOF'
+
+  Markev OS  -  تطوير: حامد الدهاش
+  لإدارة المواقع والترويج
+
+EOF
+
+# ---- Arabic default locale + keyboard (Alt+Shift switches) ----
+sed -i 's/^# *\(ar_KW.UTF-8\)/\1/; s/^# *\(en_US.UTF-8\)/\1/' /etc/locale.gen
+locale-gen
+cat > /etc/default/locale <<'EOF'
+LANG=ar_KW.UTF-8
+LC_ALL=
+EOF
+cat > /etc/default/keyboard <<'EOF'
+XKBMODEL="pc105"
+XKBLAYOUT="us,ara"
+XKBVARIANT=","
+XKBOPTIONS="grp:alt_shift_toggle"
+BACKSPACE="guess"
+EOF
+ln -sf /usr/share/zoneinfo/Asia/Kuwait /etc/localtime
+echo "Asia/Kuwait" > /etc/timezone
+
+# Desktop launchers executable for the live user
+chmod +x /etc/skel/Desktop/*.desktop 2>/dev/null || true
+
+apt-get clean
+rm -rf /var/lib/apt/lists/* /tmp/* /root/.npm

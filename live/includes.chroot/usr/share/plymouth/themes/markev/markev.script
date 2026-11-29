@@ -1,0 +1,61 @@
+# Markev OS boot splash
+# The splash image (1920x1080) already contains the logo, the name and the
+# Arabic credit lines, pre-rendered so Arabic shaping never depends on the
+# boot environment. This script only centres it and animates the progress bar.
+
+Window.SetBackgroundTopColor(0.01, 0.01, 0.01);
+Window.SetBackgroundBottomColor(0.0, 0.0, 0.0);
+
+sw = Window.GetWidth();
+sh = Window.GetHeight();
+
+bg = Image("splash.png");
+scale = Math.Min(sw / bg.GetWidth(), sh / bg.GetHeight());
+bgs = bg.Scale(Math.Int(bg.GetWidth() * scale), Math.Int(bg.GetHeight() * scale));
+bx = Window.GetX() + Math.Int((sw - bgs.GetWidth()) / 2);
+by = Window.GetY() + Math.Int((sh - bgs.GetHeight()) / 2);
+bg_sprite = Sprite(bgs);
+bg_sprite.SetPosition(bx, by, 0);
+
+# Progress bar: centred, at y = 960 in splash coordinates
+track = Image("bar-bg.png");
+fill_src = Image("bar-fill.png");
+tw = Math.Int(track.GetWidth() * scale);
+th = Math.Int(track.GetHeight() * scale);
+fw = Math.Int(fill_src.GetWidth() * scale);
+fh = Math.Int(fill_src.GetHeight() * scale);
+if (fh < 2) fh = 2;
+if (th < 4) th = 4;
+
+track_sprite = Sprite(track.Scale(tw, th));
+track_x = bx + Math.Int((bgs.GetWidth() - tw) / 2);
+track_y = by + Math.Int(957 * scale);
+track_sprite.SetPosition(track_x, track_y, 1);
+
+fill_x = bx + Math.Int((bgs.GetWidth() - fw) / 2);
+fill_y = by + Math.Int(960 * scale);
+fill_sprite = Sprite();
+fill_sprite.SetPosition(fill_x, fill_y, 2);
+
+fun progress_callback(duration, progress) {
+    w = Math.Int(fw * progress);
+    if (w < 2) w = 2;
+    if (w > fw) w = fw;
+    fill_sprite.SetImage(fill_src.Scale(w, fh));
+}
+Plymouth.SetBootProgressFunction(progress_callback);
+
+# Password prompt (e.g. encrypted disk) - simple centred bullets
+fun display_password_callback(prompt, bullets) {
+    s = "";
+    for (i = 0; i < bullets; i++) s += "*";
+    pw_sprite = Sprite(Image.Text(prompt + "  " + s, 1, 1, 1));
+    pw_sprite.SetPosition(Window.GetX() + Math.Int(sw / 2 - pw_sprite.GetImage().GetWidth() / 2), track_y + 40, 3);
+    global.pw = pw_sprite;
+}
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+fun display_normal_callback() {
+    global.pw = NULL;
+}
+Plymouth.SetDisplayNormalFunction(display_normal_callback);

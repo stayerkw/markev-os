@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Claude Code
+Name[ar]=كلود كود
+Comment=AI coding assistant in the terminal
+Comment[ar]=مساعد البرمجة بالذكاء الاصطناعي
+Exec=xfce4-terminal --title "Claude Code" -x bash -lc "claude; exec bash"
+Icon=utilities-terminal
+Terminal=false
+Categories=Development;

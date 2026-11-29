@@ -1,0 +1,55 @@
+name: Build Markev OS ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-iso
+  cancel-in-progress: true
+
+jobs:
+  build-arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build ISO (Debian 13 container, native ARM64)
+        run: |
+          docker run --rm --privileged \
+            -v "$PWD":/build -w /build \
+            debian:trixie bash ./build.sh
+
+      - name: Show result
+        run: ls -lh out/
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: out/build.log
+          if-no-files-found: ignore
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SIZE=$(stat -c%s out/markev-os-arm64.iso)
+          echo "ISO size: $SIZE bytes"
+          if [ "$SIZE" -ge 2147483648 ]; then
+            echo "::error::ISO is larger than GitHub's 2 GB release limit"
+            exit 1
+          fi
+          TAG="v1.0.${{ github.run_number }}"
+          gh release create "$TAG" \
+            out/markev-os-arm64.iso out/markev-os-arm64.iso.sha256 \
+            --title "Markev OS $TAG (ARM64)" \
+            --notes "Markev OS ARM64 live ISO — تطوير: حامد الدهاش — لإدارة المواقع والترويج. Built from commit ${{ github.sha }}."

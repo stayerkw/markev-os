@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Markev OS
+Description=Markev OS boot splash - تطوير: حامد الدهاش
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/markev
+ScriptFile=/usr/share/plymouth/themes/markev/markev.script

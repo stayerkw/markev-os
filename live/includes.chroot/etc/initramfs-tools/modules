@@ -1,0 +1,3 @@
+# Load the GPU early so the Markev OS boot splash (plymouth) can draw
+virtio_pci
+virtio_gpu

@@ -52,6 +52,24 @@ EOF
 ln -sf /usr/share/zoneinfo/Asia/Kuwait /etc/localtime
 echo "Asia/Kuwait" > /etc/timezone
 
+# ---- Installer (Calamares) branding ----
+for B in /etc/calamares/branding/*/branding.desc; do
+  [ -f "$B" ] || continue
+  sed -i -E \
+    -e 's/^(\s*)(productName|shortProductName):.*/\1\2: "Markev OS"/' \
+    -e 's/^(\s*)(versionedName|shortVersionedName):.*/\1\2: "Markev OS 1.0"/' \
+    -e 's/^(\s*)bootloaderEntryName:.*/\1bootloaderEntryName: "MarkevOS"/' \
+    -e 's#^(\s*)(productLogo|productIcon):.*#\1\2: "/usr/share/pixmaps/markev-os.png"#' \
+    "$B"
+done
+for D in $(grep -rl 'calamares' /usr/share/applications /etc/skel 2>/dev/null | grep '\.desktop$'); do
+  sed -i -E \
+    -e 's/^Name=.*/Name=Install Markev OS/' \
+    -e 's/^Name\[ar\]=.*//' \
+    -e 's/^Icon=.*/Icon=markev-os/' "$D"
+  sed -i '/^Name=Install Markev OS/a Name[ar]=تثبيت Markev OS' "$D"
+done
+
 # Desktop launchers executable for the live user
 chmod +x /etc/skel/Desktop/*.desktop 2>/dev/null || true
 

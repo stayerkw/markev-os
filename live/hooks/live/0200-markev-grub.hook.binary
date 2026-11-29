@@ -1,0 +1,27 @@
+#!/bin/sh
+# Markev OS branding for the ISO's GRUB menu (runs in the binary/ tree)
+set -e
+
+SPLASH=""
+for f in .markev/grub-splash.png /build/assets/grub-splash.png; do
+  [ -f "$f" ] && SPLASH="$f" && break
+done
+if [ -n "$SPLASH" ]; then
+  cp "$SPLASH" boot/grub/splash.png
+fi
+rm -rf .markev
+
+# Menu labels (GRUB cannot shape Arabic, so labels stay in English)
+sed -i \
+  -e 's/"Live system (\([a-z0-9]*\) fail-safe mode)"/"Markev OS - Safe mode"/' \
+  -e 's/"Live system (\([a-z0-9]*\))"/"Markev OS - Start"/' \
+  -e "s/'Utilities...'/'Tools...'/" \
+  boot/grub/grub.cfg
+
+# Start automatically after 5 seconds
+grep -q '^set timeout=' boot/grub/config.cfg || sed -i '1i set timeout=5' boot/grub/config.cfg
+
+# Clean title area of the theme (menu sits below the logo)
+sed -i 's/top = 52%/top = 56%/' boot/grub/live-theme/theme.txt
+
+grep -n 'menuentry\|submenu' boot/grub/grub.cfg | head

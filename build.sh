@@ -38,6 +38,17 @@ lb config \
 # Our customisations (package lists, hooks, files)
 cp -a "$REPO/live/." config/
 
+# Drop any package name that does not exist in Debian 13 (printed in the log)
+LIST=config/package-lists/markev.list.chroot
+MISSING=""
+for p in $(grep -vE '^\s*(#|$)' "$LIST"); do
+  if ! apt-cache show "$p" >/dev/null 2>&1; then
+    MISSING="$MISSING $p"
+    sed -i "/^${p}\$/d" "$LIST"
+  fi
+done
+echo "MARKEV-MISSING-PACKAGES:${MISSING:- none}"
+
 # Branded GRUB menu
 mkdir -p config/bootloaders
 cp -a /usr/share/live/build/bootloaders/grub-pc config/bootloaders/

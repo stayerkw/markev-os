@@ -33,7 +33,7 @@ lb config \
   --iso-publisher "Hamed Al-Dahash" \
   --iso-volume "MARKEV_OS" \
   --image-name "markev-os" \
-  --bootappend-live "boot=live components quiet splash username=markev user-fullname=Markev hostname=markev-os locales=ar_KW.UTF-8 keyboard-layouts=us,ara keyboard-options=grp:alt_shift_toggle timezone=Asia/Kuwait"
+  --bootappend-live "boot=live components quiet splash console=tty0 username=markev user-fullname=Markev hostname=markev-os locales=ar_KW.UTF-8 keyboard-layouts=us,ara keyboard-options=grp:alt_shift_toggle timezone=Asia/Kuwait"
 
 # Our customisations (package lists, hooks, files)
 cp -a "$REPO/live/." config/

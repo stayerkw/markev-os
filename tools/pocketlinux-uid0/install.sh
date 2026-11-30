@@ -20,7 +20,7 @@ LD_PRELOAD="$HOME/.local/lib/libuid0.so${LD_PRELOAD:+:$LD_PRELOAD}" exec "$HOME/
 EOS
 chmod +x "$HOME/.local/bin/claude-pl"
 [ -f "$HOME/.bashrc.before-uid0" ] || cp "$HOME/.bashrc" "$HOME/.bashrc.before-uid0"
-grep -v "^alias claude=" "$HOME/.bashrc.before-uid0" > "$HOME/.bashrc.new"
+grep -v "^alias claude=" "$HOME/.bashrc" > "$HOME/.bashrc.new"
 echo "alias claude='$HOME/.local/bin/claude-pl'" >> "$HOME/.bashrc.new"
 mv "$HOME/.bashrc.new" "$HOME/.bashrc"
 echo "OK. Now run:  $HOME/.local/bin/claude-pl -c"
